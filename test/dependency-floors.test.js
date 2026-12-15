@@ -2,9 +2,13 @@
 
 // Security floors for advisories that reached a resolved version in
 // package-lock.json. A lockfile regeneration or a downgrade that resolves below
-// a floor fails here instead of shipping the advisory again. Everything except
-// cross-spawn is a runtime dependency of the MCP server through
-// @modelcontextprotocol/sdk.
+// a floor fails here instead of shipping the advisory again. body-parser, zod,
+// hono, @hono/node-server and fast-uri are runtime dependencies of the MCP
+// server through @modelcontextprotocol/sdk; cross-spawn is a runtime dependency
+// of the SDK's stdio transport. glob and minimatch are development-only (jest
+// and eslint) and are held at the patched majors by package.json overrides,
+// because jest 30 still resolves glob 10/13 and minimatch 9/10, which have no
+// patched releases.
 
 const fs = require('fs');
 const path = require('path');
@@ -27,7 +31,23 @@ const FLOORS = [
         min: '3.1.9',
         advisory: 'GHSA-w74x-v6f9-j3xg and others',
     },
-    { name: 'cross-spawn', min: '7.1.0', advisory: 'GHSA-ghv9-86vm-4v8m' },
+    {
+        name: 'cross-spawn',
+        min: '7.1.1',
+        advisory:
+            'GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f',
+    },
+    {
+        name: 'glob',
+        min: '14.0.6',
+        advisory:
+            'GHSA-c6wh-w8c3-cv3g, GHSA-qxr8-q827-836c, GHSA-3g3m-2fjr-6pw4',
+    },
+    {
+        name: 'minimatch',
+        min: '11.0.8',
+        advisory: 'GHSA-c859-jr93-m5j4, GHSA-g3hv-75wg-m249',
+    },
 ];
 
 const lock = JSON.parse(
